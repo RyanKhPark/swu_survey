@@ -247,7 +247,7 @@
     display: flex;
     gap: 10px;
     margin: 0 -20px;
-    padding: 24px 20px calc(16px + env(safe-area-inset-bottom));
+    padding: 24px 20px calc(16px + var(--badge-space, 0px) + env(safe-area-inset-bottom));
     background: linear-gradient(to bottom, rgba(251, 246, 238, 0), var(--cream) 20px);
   }
   .btn {
@@ -286,7 +286,7 @@
     .screen-body { padding-top: 60px; }
     .headline { font-size: 46px; }
     .q-title { font-size: 28px; }
-    .nav { margin: 0 -32px; padding: 26px 32px 28px; }
+    .nav { margin: 0 -32px; padding: 26px 32px calc(28px + var(--badge-space, 0px)); }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -418,7 +418,7 @@
     },
     {
       id: 'improve', type: 'text', max: 100,
-      title: '학생·예비 사회인·창업자로서 생활 전반에서 개선하고 싶은 점이나 불편한 점을 한 가지 적어주세요.',
+      title: '대학생, 예비사회인으로서 생활 전반에서 개선하고 싶은 점이나 불편한 점을 한 가지 적어주세요.',
       hint: '컴퓨터나 AI와 무관한 내용도 좋아요. 이름이나 연락처처럼 개인을 알 수 있는 내용은 적지 말아주세요.'
     },
     {
@@ -716,6 +716,25 @@
     showScreen('form');
     showStep(visibleIndexes().indexOf(current) !== -1 ? current : 0);
   });
+
+  /* 호스팅 서비스(Netlify 무료 플랜)가 화면 오른쪽 아래에 띄우는 배지가
+     아래 버튼을 가리면, 배지 높이만큼 버튼을 위로 올립니다. */
+  function reserveBadgeSpace() {
+    var badge = document.getElementById('nl-badge-frame');
+    var space = 0;
+    if (badge) {
+      var b = badge.getBoundingClientRect();
+      var column = $('.sheet').getBoundingClientRect();
+      if (b.width > 0 && b.left < column.right) space = Math.ceil(window.innerHeight - b.top);
+    }
+    document.documentElement.style.setProperty('--badge-space', space + 'px');
+  }
+  window.addEventListener('resize', reserveBadgeSpace);
+  var badgeChecks = 0;
+  var badgeTimer = setInterval(function () {
+    reserveBadgeSpace();
+    if (++badgeChecks >= 20) clearInterval(badgeTimer);
+  }, 500);
 
   /* ---------- 시작 ---------- */
   if (!CONFIG.ENDPOINT) els.previewNote.hidden = false;
